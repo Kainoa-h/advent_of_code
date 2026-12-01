@@ -45,3 +45,5 @@ kgen.trace.json.time-trace
 /2023/corporate-ca.pem
 /2023/lib/bin
 **.direnv
+/2026/target
+**real.txt
