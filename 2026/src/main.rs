@@ -7,7 +7,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     match day.as_str() {
         "01" => {
             println!("Part 1: {}", aoc2026::day01::part1(&input));
-            // println!("Part 2: {}", aoc_2026::day01::part2(&input));
+            println!("Part 2: {}", aoc2026::day01::part2(&input));
         }
         _ => eprintln!("Unknown day: {day}"),
     }
