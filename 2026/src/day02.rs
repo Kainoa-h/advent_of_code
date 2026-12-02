@@ -35,9 +35,8 @@ pub fn part2_rearranger(input: &str) -> String {
         bucket[color_to_index(c)] += 1;
     }
     let mut new_input = String::with_capacity(input.len());
-    new_input.push_str(&"r".repeat(bucket[0]));
-    for (i, c) in ["r", "o", "y", "g", "b", "v"].into_iter().enumerate().skip(1).rev() {
-        new_input.push_str(&c.repeat(bucket[i]));
+    for c in ['r', 'v', 'b', 'g', 'y', 'o'] {
+        new_input.extend(std::iter::repeat_n(c, bucket[color_to_index(c)]));
     }
     new_input
 }
