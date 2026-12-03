@@ -1,25 +1,30 @@
 use std::{env, fs};
 
+macro_rules! run_days {
+    ($day:expr, $input:expr; $($number:literal => $module:ident),+ $(,)?) => {{
+        let input = $input;
+        match $day {
+            $(
+                $number => {
+                    println!("Part 1: {}", aoc2026::$module::part1(input));
+                    println!("Part 2: {}", aoc2026::$module::part2(input));
+                }
+            )+
+            day => eprintln!("Unknown day: {day}"),
+        }
+    }};
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let day = env::args().nth(1).expect("usage: cargo run -- <day>");
     let input = fs::read_to_string(format!("inputs/day{day}/real.txt"))?;
     let input = input.trim();
 
-    match day.as_str() {
-        "01" => {
-            println!("Part 1: {}", aoc2026::day01::part1(input));
-            println!("Part 2: {}", aoc2026::day01::part2(input));
-        },
-        "02" => {
-            println!("Part 1: {}", aoc2026::day02::part1(input));
-            println!("Part 2: {}", aoc2026::day02::part2(input));
-        }
-        "03" => {
-            println!("Part 1: {}", aoc2026::day03::part1(input));
-            println!("Part 2: {}", aoc2026::day03::part2(input));
-        }
-        _ => eprintln!("Unknown day: {day}"),
-    }
+    run_days!(day.as_str(), input;
+        "01" => day01,
+        "02" => day02,
+        "03" => day03,
+    );
 
     Ok(())
 }
