@@ -12,7 +12,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
         "02" => {
             println!("Part 1: {}", aoc2026::day02::part1(input));
-            println!("Part 2: {}", aoc2026::day02::part2(&input));
+            println!("Part 2: {}", aoc2026::day02::part2(input));
+        }
+        "03" => {
+            println!("Part 1: {}", aoc2026::day03::part1(input));
+            println!("Part 2: {}", aoc2026::day03::part2(input));
         }
         _ => eprintln!("Unknown day: {day}"),
     }
