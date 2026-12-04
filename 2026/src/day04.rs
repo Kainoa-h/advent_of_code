@@ -26,6 +26,5 @@ pub fn part1(input: &str) -> usize {
 }
 
 pub fn part2(input: &str) -> usize {
-    let input = input.replace("\n", "");
-    part1_matcher(&input)
+    part1_matcher(input.lines().collect::<String>().as_ref())
 }
