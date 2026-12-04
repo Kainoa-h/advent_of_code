@@ -2,14 +2,13 @@ pub fn part1_matcher(input: &str) -> usize {
     let len = input.len();
     let bytes = input.as_bytes();
     for chunk_size in 1..len {
-        let mut ref_chunk = bytes[0..chunk_size].to_vec();
-        let maskable = bytes.chunks(chunk_size).skip(1).all(|chunk| {
-            chunk.iter().zip(ref_chunk.iter_mut()).all(|(&l, r)| {
-                if l == *r || l == b'?'{
+        let maskable = (0..chunk_size).all(|offset| {
+            let mut reference = bytes[offset];
+            bytes[offset..].iter().step_by(chunk_size).skip(1).all(|&c| {
+                if c == reference || c == b'?' {
                     return true;
-                }
-                if *r == b'?' {
-                    *r = l;
+                } else if reference == b'?' {
+                    reference = c;
                     return true;
                 }
                 false
@@ -20,7 +19,7 @@ pub fn part1_matcher(input: &str) -> usize {
         }
     }
     len
-} 
+}
 
 pub fn part1(input: &str) -> usize {
     input.lines().map(part1_matcher).sum()
