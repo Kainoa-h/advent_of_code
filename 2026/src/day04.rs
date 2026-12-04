@@ -27,5 +27,6 @@ pub fn part1(input: &str) -> usize {
 }
 
 pub fn part2(input: &str) -> usize {
-    unimplemented!("{}", input.len());
+    let input = input.replace("\n", "");
+    part1_matcher(&input)
 }

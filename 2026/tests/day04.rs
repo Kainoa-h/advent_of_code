@@ -21,7 +21,8 @@ fn part1() {
     assert_eq!(day04::part1(&input), 16);
 }
 
-// #[test]
-// fn part2() {
-//     let input = fs::read_to_string("inputs/day00/test.txt").unwrap();
-// }
+#[test]
+fn part2() {
+    let input = fs::read_to_string("inputs/day04/test2.txt").unwrap();
+    assert_eq!(day04::part2(&input), 16);
+}
