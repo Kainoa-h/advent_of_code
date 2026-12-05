@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 
 pub fn button_press(input: usize, button: &str) -> usize {
     let first_char = button.as_bytes()[1];
@@ -52,6 +52,30 @@ pub fn part1(input: &str) -> usize {
     total
 }
 
-pub fn part2(input: &str) -> u32 {
-    unimplemented!("{}", input.len());
+pub fn part2(input: &str) -> usize {
+    let btns = input.trim().split(" ").collect::<Vec<&str>>();
+    let mut queue = VecDeque::new();
+    let mut distinct = HashSet::new();
+    distinct.insert(0);
+    let mut total = 0;
+    let mut try_insert = |x: usize| -> bool {
+        if distinct.insert(x) {
+            total += x;
+            true
+        } else {
+            false
+        }
+    };
+    queue.push_back(0);
+
+    while let Some(value) = queue.pop_front() {
+        for btn in &btns {
+            let new_value = button_press(value, btn);
+            if new_value <= 9999 && try_insert(new_value) {
+                queue.push_back(new_value);
+            }
+        }
+    }
+
+    total
 }

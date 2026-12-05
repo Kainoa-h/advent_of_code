@@ -30,4 +30,5 @@ fn part1() {
 #[test]
 fn part2() {
     let input = fs::read_to_string("inputs/day05/test.txt").unwrap();
+    assert_eq!(day05::part2(&input), 35332647);
 }
