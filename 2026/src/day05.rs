@@ -53,26 +53,19 @@ pub fn part1(input: &str) -> usize {
 }
 
 pub fn part2(input: &str) -> usize {
-    let btns = input.trim().split(" ").collect::<Vec<&str>>();
-    let mut queue = VecDeque::new();
-    let mut distinct = HashSet::new();
-    distinct.insert(0);
+    let btns = input.split_whitespace().collect::<Vec<&str>>();
+    let mut queue = VecDeque::from([0]);
+    let mut seen = [false; 10_000];
+    seen[0] = true;
     let mut total = 0;
-    let mut try_insert = |x: usize| -> bool {
-        if distinct.insert(x) {
-            total += x;
-            true
-        } else {
-            false
-        }
-    };
-    queue.push_back(0);
 
     while let Some(value) = queue.pop_front() {
         for btn in &btns {
             let new_value = button_press(value, btn);
-            if new_value <= 9999 && try_insert(new_value) {
+            if new_value < 10_000 && !seen[new_value] {
+                seen[new_value] = true;
                 queue.push_back(new_value);
+                total += new_value;
             }
         }
     }
