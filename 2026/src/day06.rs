@@ -2,27 +2,27 @@ const MAX_INDEX: usize = 3000;
 
 pub fn parse_to_adj_list(input: &str) -> ([Vec<usize>; MAX_INDEX], usize) {
     let mut adj_list: [Vec<usize>; MAX_INDEX] = std::array::from_fn(|_| Vec::with_capacity(4));
-    let mut max = 0;
+    let mut nodes = 0;
     for line in input.lines() {
         let dash_pos = line.chars().position(|c| c == '-').expect("dash present");
         let root_node = line[..dash_pos].parse::<usize>().expect("root is a number");
         let joining_nodes = line[dash_pos + 1..].split(",");
+        nodes += usize::from(adj_list[root_node].is_empty());
         for joining_node in joining_nodes {
             let joining_node = joining_node
                 .parse::<usize>()
                 .expect("joining node is a number");
+            nodes += usize::from(adj_list[joining_node].is_empty());
             adj_list[root_node].push(joining_node);
             adj_list[joining_node].push(root_node);
-            max = max.max(joining_node);
         }
-        max = max.max(root_node);
     }
-    (adj_list, max)
+    (adj_list, nodes)
 }
 
 pub fn part1(input: &str) -> usize {
-    let (adj_list, max) = parse_to_adj_list(input);
-    let centre = max.isqrt() / 2;
+    let (adj_list, nodes) = parse_to_adj_list(input);
+    let centre = nodes.isqrt() / 2;
     let first_corner = adj_list
         .iter()
         .position(|x| x.len() == 2)
