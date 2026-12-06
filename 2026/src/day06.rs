@@ -22,18 +22,19 @@ pub fn parse_to_adj_list(input: &str) -> ([Vec<usize>; MAX_INDEX], usize) {
 
 pub fn part1(input: &str) -> usize {
     let (adj_list, max) = parse_to_adj_list(input);
-    let centre = max / 2;
+    let centre = max.isqrt() / 2;
     let first_corner = adj_list
         .iter()
         .position(|x| x.len() == 2)
         .expect("got corner");
     let mut grid = vec![vec![0; centre + 1]; centre + 1];
+    grid[0][0] = first_corner;
     grid[0][1] = adj_list[first_corner][0];
     let mut prev = (first_corner, grid[0][1]);
     for cell in grid[0].iter_mut().skip(2) {
         let next = adj_list[prev.1]
             .iter()
-            .find(|&&node| node != prev.0)
+            .find(|&&node| node != prev.0 && adj_list[node].len() == 3)
             .expect("has next node")
             .to_owned();
         *cell = next;
@@ -44,7 +45,7 @@ pub fn part1(input: &str) -> usize {
     for row in grid.iter_mut().skip(2) {
         let next = adj_list[prev.1]
             .iter()
-            .find(|&&node| node != prev.0)
+            .find(|&&node| node != prev.0 && adj_list[node].len() == 3)
             .expect("has next node")
             .to_owned();
         row[0] = next;
@@ -52,10 +53,12 @@ pub fn part1(input: &str) -> usize {
     }
     for r in 1..=centre {
         for c in 1..=centre {
+            let top_left = grid[r - 1][c - 1];
             let candidates_top = &adj_list[grid[r - 1][c]];
             let candidates_left = &adj_list[grid[r][c - 1]];
             let x = candidates_top
                 .iter()
+                .filter(|&&x| x != top_left)
                 .find(|x| candidates_left.contains(x))
                 .expect("should have next")
                 .to_owned();
