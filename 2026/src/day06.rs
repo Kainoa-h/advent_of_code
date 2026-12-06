@@ -154,7 +154,9 @@ pub fn part2(input: &str) -> (usize, usize) {
                 THREE_COORDS.0.saturating_sub_signed(transform_r),
                 THREE_COORDS.1.saturating_sub_signed(transform_c),
             );
-            if grid[two_coords.0][two_coords.1] == 2 && grid[three_coords.0][three_coords.1] == 3 {
+            if grid.get(two_coords.0).and_then(|r| r.get(two_coords.1)) == Some(&2)
+                && grid.get(three_coords.0).and_then(|r| r.get(three_coords.1)) == Some(&3)
+            {
                 return (
                     year_coords.0.saturating_add_signed(transform_r),
                     year_coords.1.saturating_add_signed(transform_c),
