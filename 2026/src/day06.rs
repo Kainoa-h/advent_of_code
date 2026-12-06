@@ -69,6 +69,100 @@ pub fn part1(input: &str) -> usize {
     grid[centre][centre]
 }
 
-pub fn part2(input: &str) -> u32 {
-    unimplemented!("{}", input.len());
+const ONE_COORDS: (usize, usize) = (47, 30);
+const TWO_COORDS: (usize, usize) = (29, 59);
+const THREE_COORDS: (usize, usize) = (56, 35);
+
+fn build_grid(
+    adj_list: &[Vec<usize>; MAX_INDEX],
+    corner: &[usize],
+    width: usize,
+) -> (Vec<Vec<usize>>, (usize, usize), (usize, usize)) {
+    let mut grid = vec![vec![0; width]; width];
+    grid[0][0] = corner[2];
+    grid[0][1] = corner[0];
+    let mut prev = (corner[2], grid[0][1]);
+    for cell in grid[0].iter_mut().skip(2) {
+        let next = adj_list[prev.1]
+            .iter()
+            .find(|&&node| node != prev.0 && adj_list[node].len() < 4)
+            .expect("has next node")
+            .to_owned();
+        *cell = next;
+        prev = (prev.1, next);
+    }
+    grid[1][0] = corner[1];
+    let mut prev = (corner[2], grid[1][0]);
+    for row in grid.iter_mut().skip(2) {
+        let next = adj_list[prev.1]
+            .iter()
+            .find(|&&node| node != prev.0 && adj_list[node].len() < 4)
+            .expect("has next node")
+            .to_owned();
+        row[0] = next;
+        prev = (prev.1, next);
+    }
+    let mut one_coords = (0, 0);
+    let mut year_coords = (0, 0);
+    for r in 1..width {
+        for c in 1..width {
+            let top_left = grid[r - 1][c - 1];
+            let candidates_top = &adj_list[grid[r - 1][c]];
+            let candidates_left = &adj_list[grid[r][c - 1]];
+            let x = candidates_top
+                .iter()
+                .filter(|&&x| x != top_left)
+                .find(|x| candidates_left.contains(x))
+                .expect("should have next")
+                .to_owned();
+            grid[r][c] = x;
+            if x == 1 {
+                one_coords = (r, c);
+            } else if x == 2026 {
+                year_coords = (r, c);
+            }
+        }
+    }
+
+    (grid, one_coords, year_coords)
+}
+
+pub fn part2(input: &str) -> (usize, usize) {
+    let (adj_list, nodes) = parse_to_adj_list(input);
+    let width = nodes.isqrt();
+    let corners = adj_list
+        .iter()
+        .enumerate()
+        .filter_map(|(node, links)| (links.len() == 2).then_some(node))
+        .collect::<Vec<usize>>();
+    assert_eq!(corners.len(), 4);
+    for &corner in &corners {
+        let links = &adj_list[corner];
+        for mut x in [links.to_vec(), links.iter().cloned().rev().collect()] {
+            x.push(corner);
+            let (grid, one_coords, year_coords) = build_grid(&adj_list, &x, width);
+            let (transform_r, transform_c) = (
+                ONE_COORDS.0 as isize - one_coords.0 as isize,
+                ONE_COORDS.1 as isize - one_coords.1 as isize,
+            );
+
+            let two_coords = (
+                TWO_COORDS.0.saturating_sub_signed(transform_r),
+                TWO_COORDS.1.saturating_sub_signed(transform_c),
+            );
+            let three_coords = (
+                THREE_COORDS.0.saturating_sub_signed(transform_r),
+                THREE_COORDS.1.saturating_sub_signed(transform_c),
+            );
+            if grid.get(two_coords.0).and_then(|r| r.get(two_coords.1)) == Some(&2)
+                && grid.get(three_coords.0).and_then(|r| r.get(three_coords.1)) == Some(&3)
+            {
+                return (
+                    year_coords.0.saturating_add_signed(transform_r),
+                    year_coords.1.saturating_add_signed(transform_c),
+                );
+            }
+        }
+    }
+    unreachable!("fuck")
 }

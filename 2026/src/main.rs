@@ -6,8 +6,8 @@ macro_rules! run_days {
         match $day {
             $(
                 $number => {
-                    println!("Part 1: {}", aoc2026::$module::part1(input));
-                    println!("Part 2: {}", aoc2026::$module::part2(input));
+                    println!("Part 1: {:?}", aoc2026::$module::part1(input));
+                    println!("Part 2: {:?}", aoc2026::$module::part2(input));
                 }
             )+
             day => eprintln!("Unknown day: {day}"),
