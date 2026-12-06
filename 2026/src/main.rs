@@ -26,6 +26,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "03" => day03,
         "04" => day04,
         "05" => day05,
+        "06" => day06,
     );
 
     Ok(())
