@@ -40,7 +40,7 @@ pub fn dependency_crawl<'a>(
         Node::MiddleNode { dep1, dep2 } => {
             let d1 = dependency_crawl(map, dep1);
             let d2 = dependency_crawl(map, dep2);
-            ((d1.0 + d2.0) / 2, (d1.1 + d2.1) / 2)
+            (d1.0.midpoint(d2.0), d1.1.midpoint(d2.1))
         }
         Node::OffsetNode { dep, dx, dy } => {
             let d = dependency_crawl(map, dep);
