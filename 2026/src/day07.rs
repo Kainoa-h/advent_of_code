@@ -71,5 +71,6 @@ pub fn part1(input: &str) -> (usize, usize) {
 }
 
 pub fn part2(input: &str) -> (usize, usize) {
-    unimplemented!("{}", input.len());
+    let mut map = parse_input(input);
+    dependency_crawl(&mut map, "X")
 }
