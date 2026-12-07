@@ -10,22 +10,30 @@ pub enum Node<'a> {
 pub fn parse_input<'a>(input: &'a str) -> HashMap<&'a str, Node<'a>> {
     let mut map = HashMap::new();
     for line in input.trim().lines() {
-        let split = line.split([',', ' ']).collect::<Vec<_>>();
-        let node_name = split[0];
-        if split[2] == "at" {
-            let x = split[3].parse::<usize>().unwrap();
-            let y = split[4].parse::<usize>().unwrap();
-            map.insert(node_name, Node::TrueNode { x, y });
-        } else if split[4] == "from" {
-            let dx = split[2].parse::<isize>().unwrap();
-            let dy = split[3].parse::<isize>().unwrap();
-            let dep = split[5];
-            map.insert(node_name, Node::OffsetNode { dep, dx, dy });
-        } else {
-            let dep1 = split[3];
-            let dep2 = split[5];
-            map.insert(node_name, Node::MiddleNode { dep1, dep2 });
-        }
+        let mut tokens = line.split([',', ' ']);
+        let fields: [_; 6] = std::array::from_fn(|_| tokens.next());
+        let (name, node) = match fields {
+            [Some(name), _, Some("at"), Some(x), Some(y), _] => (
+                name,
+                Node::TrueNode {
+                    x: x.parse().unwrap(),
+                    y: y.parse().unwrap(),
+                },
+            ),
+            [Some(name), _, Some(dx), Some(dy), Some("from"), Some(dep)] => (
+                name,
+                Node::OffsetNode {
+                    dep,
+                    dx: dx.parse().unwrap(),
+                    dy: dy.parse().unwrap(),
+                },
+            ),
+            [Some(name), _, Some("between"), Some(dep1), _, Some(dep2)] => {
+                (name, Node::MiddleNode { dep1, dep2 })
+            }
+            _ => unreachable!(),
+        };
+        map.insert(name, node);
     }
     map
 }
