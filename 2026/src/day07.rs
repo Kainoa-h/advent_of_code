@@ -70,7 +70,77 @@ pub fn part1(input: &str) -> (usize, usize) {
     dependency_crawl(&mut map, "SHOVEL")
 }
 
+pub fn parse_input2<'a>(input: &'a str) -> HashMap<&'a str, Node<'a>> {
+    let mut map = HashMap::new();
+    fn insert<'a>(map: &mut HashMap<&'a str, Node<'a>>, name: &'a str, new: Node<'a>) {
+        if let Some(old) = map.get(name) {
+            match (old, new) {
+                (Node::MiddleNode { dep1: _a, dep2: _b }, Node::TrueNode { x: _c, y: _d }) => {
+                    map.insert(name, new);
+                }
+                (
+                    Node::MiddleNode { dep1: _a, dep2: _b },
+                    Node::OffsetNode {
+                        dep: _c,
+                        dx: _d,
+                        dy: _e,
+                    },
+                ) => {
+                    map.insert(name, new);
+                }
+                (
+                    Node::OffsetNode {
+                        dep: _a,
+                        dx: _b,
+                        dy: _c,
+                    },
+                    Node::TrueNode { x: _d, y: _e },
+                ) => {
+                    map.insert(name, new);
+                }
+                _ => {}
+            }
+        } else {
+            map.insert(name, new);
+        }
+    }
+
+    for line in input.trim().lines() {
+        let mut tokens = line.split([',', ' ']);
+        let fields: [_; 6] = std::array::from_fn(|_| tokens.next());
+        match fields {
+            [Some(name), _, Some("at"), Some(x), Some(y), _] => {
+                let node = Node::TrueNode {
+                    x: x.parse().unwrap(),
+                    y: y.parse().unwrap(),
+                };
+                insert(&mut map, name, node);
+            }
+            [Some(name), _, Some(dx), Some(dy), Some("from"), Some(dep)] => {
+                let node = Node::OffsetNode {
+                    dep,
+                    dx: dx.parse().unwrap(),
+                    dy: dy.parse().unwrap(),
+                };
+                let node2 = Node::OffsetNode {
+                    dep: name,
+                    dx: -(dx.parse::<isize>().unwrap()),
+                    dy: -(dy.parse::<isize>().unwrap()),
+                };
+                insert(&mut map, name, node);
+                insert(&mut map, dep, node2);
+            }
+            [Some(name), _, Some("between"), Some(dep1), _, Some(dep2)] => {
+                let node = Node::MiddleNode { dep1, dep2 };
+                insert(&mut map, name, node);
+            }
+            _ => unreachable!(),
+        };
+    }
+    map
+}
+
 pub fn part2(input: &str) -> (usize, usize) {
-    let mut map = parse_input(input);
+    let mut map = parse_input2(input);
     dependency_crawl(&mut map, "X")
 }
