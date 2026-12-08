@@ -1,26 +1,17 @@
 pub fn parse_input(input: &str) -> (Vec<u8>, usize) {
     let mut lines_iter = input.lines();
-    let seed = lines_iter
-        .next()
-        .expect("missing seed")
-        .split(" ")
-        .nth(1)
-        .expect("missing seed")
-        .as_bytes();
-    let start = lines_iter
-        .next()
-        .expect("missing start")
-        .split(" ")
-        .nth(2)
-        .expect("missing start")
+    let mut get_field = |prefix: &str| -> &str {
+        lines_iter
+            .next()
+            .and_then(|line| line.strip_prefix(prefix))
+            .expect("Missing prefix")
+            .trim()
+    };
+    let seed = get_field("Seed:").as_bytes();
+    let start = get_field("Password start:")
         .parse::<usize>()
         .expect("invalid start");
-    let len = lines_iter
-        .next()
-        .expect("missing len")
-        .split(" ")
-        .nth(2)
-        .expect("missing len")
+    let len = get_field("Password length:")
         .parse::<usize>()
         .expect("invalid len");
 
