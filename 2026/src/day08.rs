@@ -1,4 +1,6 @@
-pub fn parse_input(input: &str) -> (Vec<u8>, usize) {
+use std::ops::Range;
+
+pub fn parse_input(input: &str) -> (Vec<u8>, Range<usize>) {
     let mut lines_iter = input.lines();
     let mut get_field = |prefix: &str| -> &str {
         lines_iter
@@ -15,26 +17,29 @@ pub fn parse_input(input: &str) -> (Vec<u8>, usize) {
         .parse::<usize>()
         .expect("invalid len");
 
-    let total_len = start + len - 1;
+    let start_idx = start - 1;
+    let total_len = start_idx + len;
+    let password_range = start_idx..start_idx + len;
     let mut password_buffer = Vec::with_capacity(total_len);
     seed.iter().for_each(|&b| password_buffer.push(b));
-    (password_buffer, start - 1)
+    (password_buffer, password_range)
 }
 
 pub fn part1(input: &str) -> String {
-    let (mut buffer, pwd_start_idx) = parse_input(input);
-    let final_len = buffer.capacity();
+    let (mut buffer, pwd_range) = parse_input(input);
     let mut n = 1;
-    while buffer.len() != final_len {
-        let chars_to_copy = (final_len - buffer.len()).min(n);
-        (n - 1..n - 1 + n)
+    while buffer.len() != pwd_range.end {
+        let space_left = pwd_range.end - buffer.len();
+        let copy_start = n - 1;
+        let copy_end = copy_start + n;
+        (copy_start..copy_end)
             .rev()
-            .take(chars_to_copy)
+            .take(space_left)
             .for_each(|i| buffer.push(buffer[i]));
         n += 1;
     }
 
-    unsafe { String::from_utf8_unchecked(buffer[pwd_start_idx..].to_vec()) }
+    unsafe { String::from_utf8_unchecked(buffer[pwd_range].to_vec()) }
 }
 
 pub fn part2(input: &str) -> u32 {

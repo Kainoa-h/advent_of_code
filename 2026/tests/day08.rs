@@ -4,10 +4,10 @@ use std::fs;
 #[test]
 fn parse_input() {
     let input = fs::read_to_string("inputs/day08/test.txt").unwrap();
-    let (buffer, pwd_start_idx) = day08::parse_input(&input);
+    let (buffer, pwd_range) = day08::parse_input(&input);
     assert_eq!(buffer.capacity(), 67);
     assert_eq!(buffer, Vec::from(b"abcde"));
-    assert_eq!(pwd_start_idx, 59);
+    assert_eq!(pwd_range, 59..67);
 }
 
 #[test]
