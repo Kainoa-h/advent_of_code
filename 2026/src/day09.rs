@@ -37,7 +37,7 @@ pub fn fill(grid: &mut [Vec<u8>]) -> bool {
                 B_ => None,
                 _ => F,
             });
-            let bellow = grid.get(r + 1).map_or(F, |row| match row[c] {
+            let below = grid.get(r + 1).map_or(F, |row| match row[c] {
                 BI | BJ | BL => T,
                 B_ => None,
                 _ => F,
@@ -46,7 +46,7 @@ pub fn fill(grid: &mut [Vec<u8>]) -> bool {
                 grid[r][c] = trace;
                 has_changes = true;
             };
-            match (above, left, right, bellow) {
+            match (above, left, right, below) {
                 (F, F, F, F) | (_, F, F, F) | (F, _, F, F) | (F, F, _, F) | (F, F, F, _) => {}
                 (T, _, T, _) | (_, F, _, F) => set(BL),
                 (T, T, _, _) | (_, _, F, F) => set(BJ),
