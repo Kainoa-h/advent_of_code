@@ -6,6 +6,9 @@ const BI: u8 = b'|';
 const BH: u8 = b'-';
 const B_: u8 = b'.';
 
+const T: Option<bool> = Some(true);
+const F: Option<bool> = Some(false);
+
 pub fn parse(input: &str) -> Vec<Vec<u8>> {
     input.lines().map(|line| line.as_bytes().to_vec()).collect()
 }
@@ -19,42 +22,38 @@ pub fn fill(grid: &mut [Vec<u8>]) -> bool {
             if grid[r][c] != B_ {
                 continue;
             }
-            let above = r.checked_sub(1).map_or(Some(false), |r| match grid[r][c] {
-                B7 | BF | BI => Some(true),
+            let above = r.checked_sub(1).map_or(F, |r| match grid[r][c] {
+                B7 | BF | BI => T,
                 B_ => None,
-                _ => Some(false),
+                _ => F,
             });
-            let left = c.checked_sub(1).map_or(Some(false), |c| match grid[r][c] {
-                BH | BF | BL => Some(true),
+            let left = c.checked_sub(1).map_or(F, |c| match grid[r][c] {
+                BH | BF | BL => T,
                 B_ => None,
-                _ => Some(false),
+                _ => F,
             });
-            let right = grid[r].get(c + 1).map_or(Some(false), |&cell| match cell {
-                BH | BJ | B7 => Some(true),
+            let right = grid[r].get(c + 1).map_or(F, |&cell| match cell {
+                BH | BJ | B7 => T,
                 B_ => None,
-                _ => Some(false),
+                _ => F,
             });
-            let bellow = grid.get(r + 1).map_or(Some(false), |row| match row[c] {
-                BI | BJ | BL => Some(true),
+            let bellow = grid.get(r + 1).map_or(F, |row| match row[c] {
+                BI | BJ | BL => T,
                 B_ => None,
-                _ => Some(false),
+                _ => F,
             });
             let mut set = |trace: u8| {
                 grid[r][c] = trace;
                 has_changes = true;
             };
             match (above, left, right, bellow) {
-                (Some(false), Some(false), Some(false), Some(false))
-                | (_, Some(false), Some(false), Some(false))
-                | (Some(false), _, Some(false), Some(false))
-                | (Some(false), Some(false), _, Some(false))
-                | (Some(false), Some(false), Some(false), _) => {}
-                (Some(true), _, Some(true), _) | (_, Some(false), _, Some(false)) => set(BL),
-                (Some(true), Some(true), _, _) | (_, _, Some(false), Some(false)) => set(BJ),
-                (_, Some(true), _, Some(true)) | (Some(false), _, Some(false), _) => set(B7),
-                (_, _, Some(true), Some(true)) | (Some(false), Some(false), _, _) => set(BF),
-                (Some(true), _, _, Some(true)) | (_, Some(false), Some(false), _) => set(BI),
-                (_, Some(true), Some(true), _) | (Some(false), _, _, Some(false)) => set(BH),
+                (F, F, F, F) | (_, F, F, F) | (F, _, F, F) | (F, F, _, F) | (F, F, F, _) => {}
+                (T, _, T, _) | (_, F, _, F) => set(BL),
+                (T, T, _, _) | (_, _, F, F) => set(BJ),
+                (_, T, _, T) | (F, _, F, _) => set(B7),
+                (_, _, T, T) | (F, F, _, _) => set(BF),
+                (T, _, _, T) | (_, F, F, _) => set(BI),
+                (_, T, T, _) | (F, _, _, F) => set(BH),
                 _ => {}
             }
         }
