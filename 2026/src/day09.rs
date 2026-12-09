@@ -17,45 +17,43 @@ pub fn fill(grid: &mut [Vec<u8>]) -> bool {
     let rows = grid.len();
     let cols = grid[0].len();
     let mut has_changes = false;
+    let get_connection = |cell: Option<u8>, connects: fn(u8) -> bool| -> Option<bool> {
+        match cell {
+            Some(B_) => None,
+            Some(tile) => Some(connects(tile)),
+            None => F,
+        }
+    };
+
     for r in 0..rows {
         for c in 0..cols {
             if grid[r][c] != B_ {
                 continue;
             }
-            let above = r.checked_sub(1).map_or(F, |r| match grid[r][c] {
-                B7 | BF | BI => T,
-                B_ => None,
-                _ => F,
+            let above = get_connection(r.checked_sub(1).map(|r| grid[r][c]), |tile: u8| {
+                matches!(tile, B7 | BF | BI)
             });
-            let left = c.checked_sub(1).map_or(F, |c| match grid[r][c] {
-                BH | BF | BL => T,
-                B_ => None,
-                _ => F,
+            let left = get_connection(c.checked_sub(1).map(|c| grid[r][c]), |tile: u8| {
+                matches!(tile, BH | BF | BL)
             });
-            let right = grid[r].get(c + 1).map_or(F, |&cell| match cell {
-                BH | BJ | B7 => T,
-                B_ => None,
-                _ => F,
+            let right = get_connection(grid[r].get(c + 1).cloned(), |tile: u8| {
+                matches!(tile, BH | BJ | B7)
             });
-            let below = grid.get(r + 1).map_or(F, |row| match row[c] {
-                BI | BJ | BL => T,
-                B_ => None,
-                _ => F,
+            let below = get_connection(grid.get(r + 1).map(|row| row[c]), |tile: u8| {
+                matches!(tile, BI | BJ | BL)
             });
-            let mut set = |trace: u8| {
-                grid[r][c] = trace;
-                has_changes = true;
+
+            grid[r][c] = match (above, left, right, below) {
+                (_, F, F, F) | (F, _, F, F) | (F, F, _, F) | (F, F, F, _) => continue,
+                (T, _, T, _) | (_, F, _, F) => BL,
+                (T, T, _, _) | (_, _, F, F) => BJ,
+                (_, T, _, T) | (F, _, F, _) => B7,
+                (_, _, T, T) | (F, F, _, _) => BF,
+                (T, _, _, T) | (_, F, F, _) => BI,
+                (_, T, T, _) | (F, _, _, F) => BH,
+                _ => continue,
             };
-            match (above, left, right, below) {
-                (_, F, F, F) | (F, _, F, F) | (F, F, _, F) | (F, F, F, _) => {}
-                (T, _, T, _) | (_, F, _, F) => set(BL),
-                (T, T, _, _) | (_, _, F, F) => set(BJ),
-                (_, T, _, T) | (F, _, F, _) => set(B7),
-                (_, _, T, T) | (F, F, _, _) => set(BF),
-                (T, _, _, T) | (_, F, F, _) => set(BI),
-                (_, T, T, _) | (F, _, _, F) => set(BH),
-                _ => {}
-            }
+            has_changes = true;
         }
     }
     has_changes
