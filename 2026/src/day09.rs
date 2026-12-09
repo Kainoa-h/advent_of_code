@@ -47,7 +47,7 @@ pub fn fill(grid: &mut [Vec<u8>]) -> bool {
                 has_changes = true;
             };
             match (above, left, right, below) {
-                (F, F, F, F) | (_, F, F, F) | (F, _, F, F) | (F, F, _, F) | (F, F, F, _) => {}
+                (_, F, F, F) | (F, _, F, F) | (F, F, _, F) | (F, F, F, _) => {}
                 (T, _, T, _) | (_, F, _, F) => set(BL),
                 (T, T, _, _) | (_, _, F, F) => set(BJ),
                 (_, T, _, T) | (F, _, F, _) => set(B7),
