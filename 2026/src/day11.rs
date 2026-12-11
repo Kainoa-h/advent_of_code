@@ -1,8 +1,8 @@
 pub fn parser(input: &str) -> impl Iterator<Item = impl Fn(i64) -> i64> + '_ {
     input.lines().map(|line| {
-        let mut li = line.split(" ").skip(2);
+        let mut tokens = line.split_whitespace().skip(2);
         let [lhs, op, rhs, raw_condition @ ..]: [Option<&str>; 7] =
-            std::array::from_fn(|_| li.next());
+            std::array::from_fn(|_| tokens.next());
         let condition = move |acc: i64| match raw_condition {
             [None, None, None, None] => true,
             [Some("if"), Some("acc"), Some("<"), Some(limit)] => {
