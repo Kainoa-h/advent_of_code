@@ -1,8 +1,9 @@
 pub fn parser(input: &str) -> impl Iterator<Item = impl Fn(i64) -> i64> + '_ {
     input.lines().map(|line| {
         let mut li = line.split(" ").skip(2);
-        let [lhs, op, rhs, raw_condition @ ..]: [Option<&str>; 7] = std::array::from_fn(|_| li.next());
-        let condition = move|acc: i64| match raw_condition {
+        let [lhs, op, rhs, raw_condition @ ..]: [Option<&str>; 7] =
+            std::array::from_fn(|_| li.next());
+        let condition = move |acc: i64| match raw_condition {
             [None, None, None, None] => true,
             [Some("if"), Some("acc"), Some("<"), Some(limit)] => {
                 acc < limit.parse::<i64>().unwrap()
@@ -12,18 +13,18 @@ pub fn parser(input: &str) -> impl Iterator<Item = impl Fn(i64) -> i64> + '_ {
             }
             _ => unreachable!("Invalid condition: {raw_condition:?}"),
         };
-        let operation = move |acc: i64| match (lhs, op, rhs) {
-            (Some("acc"), Some("+"), Some(b))
-            | (Some(b), Some("+"), Some("acc")) => acc + b.parse::<i64>().unwrap(),
-            (Some("acc"), Some("-"), Some(b))=> acc - b.parse::<i64>().unwrap(),
-            (Some(b), Some("-"), Some("acc")) => b.parse::<i64>().unwrap() - acc,
-            _ => unreachable!("Invalid operation: {line:?}"),
-        };
+
         move |acc: i64| {
-            if condition(acc) {
-                operation(acc)
-            } else {
-                acc
+            if !condition(acc) {
+                return acc;
+            }
+            match (lhs, op, rhs) {
+                (Some("acc"), Some("+"), Some(b)) | (Some(b), Some("+"), Some("acc")) => {
+                    acc + b.parse::<i64>().unwrap()
+                }
+                (Some("acc"), Some("-"), Some(b)) => acc - b.parse::<i64>().unwrap(),
+                (Some(b), Some("-"), Some("acc")) => b.parse::<i64>().unwrap() - acc,
+                _ => unreachable!("Invalid operation: {line:?}"),
             }
         }
     })
